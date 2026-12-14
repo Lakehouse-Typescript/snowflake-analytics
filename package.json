@@ -1,0 +1,50 @@
+{
+  "name": "snowflake-analytics",
+  "version": "0.1.0",
+  "description": "A TypeScript library, CLI, and dashboard for Snowflake warehouse usage and query performance.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "snowflake-analytics": "./dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"tsx watch src/server.ts\" \"vite --config vite.config.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "build": "npm run typecheck && tsc -p tsconfig.json && vite build --config vite.config.ts",
+    "start": "node dist/server.js",
+    "cli": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "snowflake-sdk": "^3.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

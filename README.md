@@ -1,0 +1,129 @@
+# Snowflake Analytics
+
+Snowflake Analytics is a TypeScript library, command-line tool, and local dashboard for warehouse credit usage and query performance.
+
+## Highlights
+
+- Explore warehouse compute and cloud services credits over time.
+- Track query volume, success rate, execution time percentiles, cache reads, queue time, and scanned or spilled data.
+- Filter reports by date range, warehouse, user, and query tag.
+- Flag reports that reach the configured row limit so totals can be narrowed to a complete view.
+- Use the same typed analytics API from Node.js applications.
+- Review account metrics in a responsive dashboard served locally.
+- Connect with password, browser SSO, OAuth token, or key-pair authentication.
+
+## Requirements
+
+- Node.js 22.15 or later.
+- A Snowflake account role with access to warehouse metering and query history.
+
+## Local dashboard
+
+Install the dependencies and prepare a local environment file:
+
+    npm install
+    cp .env.example .env
+
+Add the Snowflake account, username, and authentication settings to .env. Then start the TypeScript API and dashboard:
+
+    npm run dev
+
+Open http://127.0.0.1:5173. The dashboard starts with the last 30 UTC calendar days and daily grouping. For a production-style local run, build the app and start the combined server:
+
+    npm run build
+    npm start
+
+Then open http://127.0.0.1:3010.
+
+The dashboard keeps Snowflake credentials on the local server. They are not sent to the browser.
+
+## Snowflake access
+
+The reports query SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY and SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY. Grant the read-only Snowflake database roles to a role used by the application:
+
+    USE ROLE ACCOUNTADMIN;
+    GRANT DATABASE ROLE SNOWFLAKE.USAGE_VIEWER TO ROLE ANALYTICS_APP;
+    GRANT DATABASE ROLE SNOWFLAKE.GOVERNANCE_VIEWER TO ROLE ANALYTICS_APP;
+    GRANT USAGE ON WAREHOUSE ANALYTICS_WH TO ROLE ANALYTICS_APP;
+
+Set SNOWFLAKE_ROLE=ANALYTICS_APP and SNOWFLAKE_WAREHOUSE=ANALYTICS_WH in .env. Assign ANALYTICS_APP to the Snowflake user used by this tool.
+
+Account Usage provides historical data for up to 365 days. Query history can take up to 45 minutes to appear. Warehouse metering can take up to 3 hours, and cloud services and query-attributed credits can take up to 6 hours. Credit usage is sourced from CREDITS_USED; Snowflake describes it as metering usage that can differ from billed credits after cloud services adjustments. For billing reconciliation, use Snowflake's METERING_DAILY_HISTORY view.
+
+See the Snowflake documentation for [Account Usage views and role grants](https://docs.snowflake.com/en/sql-reference/account-usage), [query history](https://docs.snowflake.com/en/sql-reference/account-usage/query_history), and [warehouse metering history](https://docs.snowflake.com/en/sql-reference/account-usage/warehouse_metering_history).
+
+## Authentication
+
+The environment variables are documented in .env.example.
+
+Password authentication uses SNOWFLAKE_PASSWORD. Browser SSO uses SNOWFLAKE_AUTHENTICATOR=EXTERNALBROWSER. OAuth uses SNOWFLAKE_AUTHENTICATOR=OAUTH and SNOWFLAKE_TOKEN. Key-pair authentication uses SNOWFLAKE_PRIVATE_KEY_PATH and optionally SNOWFLAKE_PRIVATE_KEY_PASSPHRASE; the driver selects Snowflake JWT authentication automatically.
+
+The account and username are required for every authentication method. SNOWFLAKE_AUTHENTICATOR can also be set for driver-supported authentication flows.
+
+## CLI
+
+The CLI reads .env from the current directory. Build the project to use its installed-style entry point:
+
+    npm run build
+    node dist/cli.js --help
+
+Summarize daily warehouse usage:
+
+    node dist/cli.js warehouse-usage --start-time 2026-01-01 --end-time 2026-02-01 --grain day --output json
+
+Inspect query performance for one warehouse and user:
+
+    node dist/cli.js query-performance --start-time 2026-01-01 --end-time 2026-02-01 --warehouse ANALYTICS_WH --user REPORTING_USER --output csv
+
+Save CSV results to a file:
+
+    node dist/cli.js warehouse-usage --start-time 2026-01-01 --end-time 2026-02-01 --csv warehouse-usage.csv
+
+Print a parameterized SQL plan without opening a Snowflake connection:
+
+    node dist/cli.js query-performance --start-time 2026-01-01 --end-time 2026-02-01 --compile
+
+Each end time is exclusive. The reporting range can span at most 365 days. SQL values use Snowflake bind parameters.
+
+## TypeScript library
+
+Build the package, then import the typed client and reports in Node.js:
+
+    import {
+      SnowflakeAnalyticsClient,
+      getAnalytics
+    } from "snowflake-analytics";
+
+    const client = new SnowflakeAnalyticsClient({
+      account: process.env.SNOWFLAKE_ACCOUNT!,
+      username: process.env.SNOWFLAKE_USERNAME!,
+      ...(process.env.SNOWFLAKE_PASSWORD ? { password: process.env.SNOWFLAKE_PASSWORD } : {}),
+      ...(process.env.SNOWFLAKE_WAREHOUSE ? { warehouse: process.env.SNOWFLAKE_WAREHOUSE } : {}),
+      ...(process.env.SNOWFLAKE_ROLE ? { role: process.env.SNOWFLAKE_ROLE } : {})
+    });
+
+    try {
+      const report = await getAnalytics(client, {
+        startTime: "2026-01-01",
+        endTime: "2026-02-01",
+        grain: "day",
+        warehouse: "ANALYTICS_WH"
+      });
+      console.log(report.summary);
+    } finally {
+      await client.close();
+    }
+
+getWarehouseUsage, getQueryPerformance, defaultTimeRange, and SQL plan builders are also available from the package root.
+
+## Development
+
+    npm run dev
+    npm run typecheck
+    npm run build
+
+The Vite dashboard is available on port 5173 in development. The local API listens on port 3010. Set PORT to choose a different API port.
+
+## License
+
+Apache-2.0
