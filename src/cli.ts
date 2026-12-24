@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import snowflake from "snowflake-sdk";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import dotenv from "dotenv";
@@ -170,7 +171,7 @@ async function printRows(rows: Array<Record<string, unknown>>, output: OutputFor
 }
 
 async function main(): Promise<void> {
-  dotenv.config();
+  dotenv.config({ quiet: true });
   const options = parseArguments(process.argv.slice(2));
   if (options.help) {
     console.log(HELP);
@@ -189,6 +190,7 @@ async function main(): Promise<void> {
     console.log(JSON.stringify(plan, null, 2));
     return;
   }
+  snowflake.configure({ logLevel: "OFF" });
   const client = new SnowflakeAnalyticsClient(snowflakeConnectionFromEnv());
   try {
     const rows = options.command === "warehouse-usage"
