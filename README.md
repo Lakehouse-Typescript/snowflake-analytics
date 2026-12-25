@@ -1,5 +1,7 @@
 # Snowflake Analytics
 
+Node.js 22.15.0+ · [Setup](#local-dashboard) · [Ecosystem][lh-hub]
+
 Snowflake Analytics is a TypeScript library, command-line tool, and local dashboard for warehouse credit usage and query performance.
 
 [Quick start](#local-dashboard) · [Development](#development) · [License](#license)
@@ -152,3 +154,5 @@ The Vite dashboard is available on port 5173 in development. The local API liste
 ## License
 
 Apache-2.0
+
+[lh-hub]: https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs
