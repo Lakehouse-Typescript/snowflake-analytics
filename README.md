@@ -4,7 +4,7 @@ Node.js 22.15.0+ · [Setup](#local-dashboard) · [Ecosystem][lh-hub]
 
 Snowflake Analytics is a TypeScript library, command-line tool, and local dashboard for warehouse credit usage and query performance.
 
-[Quick start](#local-dashboard) · [Development](#development) · [License](#license)
+[Quick start](#local-dashboard) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Development](#development) · [License](#license)
 
 
 ## Highlights
