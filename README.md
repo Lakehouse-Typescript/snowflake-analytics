@@ -141,6 +141,13 @@ try {
 
 getWarehouseUsage, getQueryPerformance, defaultTimeRange, and SQL plan builders are also available from the package root.
 
+## Check whether a report reached its limit
+
+A `limit` of 250 requests up to 250 grouped rows per query. For a combined
+report, `resultsMayBeCapped` is true when either result reaches that limit.
+Exactly 250 rows can also be a complete result. Narrow the time range or
+raise the limit up to 10,000 to check for additional groups.
+
 ## Development
 
 ```sh
