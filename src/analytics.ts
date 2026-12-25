@@ -11,9 +11,12 @@ import type {
 } from "./types.js";
 
 function numberValue(value: unknown, field: string): number {
-  if (value === null || value === undefined) return 0;
-  const result = Number(value);
-  if (!Number.isFinite(result)) throw new SnowflakeAnalyticsError(`Snowflake returned an invalid numeric value for ${field}`, "INVALID_RESULT");
+  const numeric = typeof value === "number" || typeof value === "bigint" ||
+    (typeof value === "string" && value.trim().length > 0);
+  const result = numeric ? Number(value) : NaN;
+  if (!Number.isFinite(result)) {
+    throw new SnowflakeAnalyticsError(`Snowflake returned an invalid numeric value for ${field}`, "INVALID_RESULT");
+  }
   return result;
 }
 
@@ -23,7 +26,7 @@ function nullableNumber(value: unknown, field: string): number | null {
 }
 
 function dateValue(value: unknown, field: string): string {
-  if (value instanceof Date) return value.toISOString();
+  if (value instanceof Date && Number.isFinite(value.getTime())) return value.toISOString();
   if (typeof value === "string") {
     const epoch = Date.parse(value);
     if (Number.isFinite(epoch)) return new Date(epoch).toISOString();
@@ -32,15 +35,29 @@ function dateValue(value: unknown, field: string): string {
 }
 
 function warehouseUsageRow(row: Record<string, unknown>): WarehouseUsageRow {
+  const meteredHours = numberValue(row.metered_hours, "metered_hours");
+  const hoursWithoutQueryAttribution = numberValue(row.hours_without_query_attribution, "hours_without_query_attribution");
+  const hoursWithoutCloudServices = numberValue(row.hours_without_cloud_services, "hours_without_cloud_services");
+  if (!Number.isSafeInteger(meteredHours) || meteredHours < 1 ||
+      [hoursWithoutQueryAttribution, hoursWithoutCloudServices].some(
+        hours => !Number.isSafeInteger(hours) || hours < 0 || hours > meteredHours
+      )) {
+    throw new SnowflakeAnalyticsError("Snowflake returned inconsistent metering hour counts", "INVALID_RESULT");
+  }
   return {
     periodStart: dateValue(row.period_start, "period_start"),
     warehouseName: String(row.warehouse_name ?? "(unknown warehouse)"),
     creditsUsed: numberValue(row.credits_used, "credits_used"),
     computeCredits: numberValue(row.compute_credits, "compute_credits"),
-    cloudServicesCredits: numberValue(row.cloud_services_credits, "cloud_services_credits"),
-    queryAttributedComputeCredits: nullableNumber(row.query_attributed_compute_credits, "query_attributed_compute_credits"),
-    estimatedIdleComputeCredits: nullableNumber(row.estimated_idle_compute_credits, "estimated_idle_compute_credits"),
-    hoursWithoutQueryAttribution: numberValue(row.hours_without_query_attribution, "hours_without_query_attribution")
+    cloudServicesCredits: hoursWithoutCloudServices === meteredHours
+      ? 0 : numberValue(row.cloud_services_credits, "cloud_services_credits"),
+    queryAttributedComputeCredits: hoursWithoutQueryAttribution > 0
+      ? null : numberValue(row.query_attributed_compute_credits, "query_attributed_compute_credits"),
+    estimatedIdleComputeCredits: hoursWithoutQueryAttribution > 0
+      ? null : numberValue(row.estimated_idle_compute_credits, "estimated_idle_compute_credits"),
+    meteredHours,
+    hoursWithoutCloudServices,
+    hoursWithoutQueryAttribution
   };
 }
 
@@ -56,10 +73,10 @@ function queryPerformanceRow(row: Record<string, unknown>): QueryPerformanceRow 
     p50ExecutionTimeMs: nullableNumber(row.p50_execution_time_ms, "p50_execution_time_ms"),
     p95ExecutionTimeMs: nullableNumber(row.p95_execution_time_ms, "p95_execution_time_ms"),
     averageCacheReadPct: nullableNumber(row.average_cache_read_pct, "average_cache_read_pct"),
-    queuedTimeMs: numberValue(row.queued_time_ms, "queued_time_ms"),
-    bytesScanned: numberValue(row.bytes_scanned, "bytes_scanned"),
-    bytesSpilledLocal: numberValue(row.bytes_spilled_local, "bytes_spilled_local"),
-    bytesSpilledRemote: numberValue(row.bytes_spilled_remote, "bytes_spilled_remote")
+    queuedTimeMs: numberValue(row.queued_time_ms ?? 0, "queued_time_ms"),
+    bytesScanned: numberValue(row.bytes_scanned ?? 0, "bytes_scanned"),
+    bytesSpilledLocal: numberValue(row.bytes_spilled_local ?? 0, "bytes_spilled_local"),
+    bytesSpilledRemote: numberValue(row.bytes_spilled_remote ?? 0, "bytes_spilled_remote")
   };
 }
 
@@ -83,6 +100,38 @@ export async function getQueryPerformance(
   const query = buildQueryPerformanceQuery(request);
   const result = await client.query(query.sqlText, { binds: query.binds, ...(request.signal && { signal: request.signal }) });
   return result.rows.map(queryPerformanceRow);
+}
+
+function creditTotals(usage: WarehouseUsageRow[]) {
+  let creditsUsed = 0;
+  let computeCredits = 0;
+  let cloudServicesCredits = 0;
+  let attributed = 0;
+  let idle = 0;
+  let meteredHours = 0;
+  let hoursWithoutQueryAttribution = 0;
+  let hoursWithoutCloudServices = 0;
+  for (const row of usage) {
+    creditsUsed += row.creditsUsed;
+    computeCredits += row.computeCredits;
+    cloudServicesCredits += row.cloudServicesCredits;
+    attributed += row.queryAttributedComputeCredits ?? 0;
+    idle += row.estimatedIdleComputeCredits ?? 0;
+    meteredHours += row.meteredHours;
+    hoursWithoutQueryAttribution += row.hoursWithoutQueryAttribution;
+    hoursWithoutCloudServices += row.hoursWithoutCloudServices;
+  }
+  const attributedInFull = meteredHours > 0 && hoursWithoutQueryAttribution === 0;
+  return {
+    creditsUsed,
+    computeCredits,
+    cloudServicesCredits: meteredHours > 0 && hoursWithoutCloudServices === 0 ? cloudServicesCredits : null,
+    queryAttributedComputeCredits: attributedInFull ? attributed : null,
+    estimatedIdleComputeCredits: attributedInFull ? idle : null,
+    meteredHours,
+    hoursWithoutQueryAttribution,
+    hoursWithoutCloudServices
+  };
 }
 
 export async function getAnalytics(
@@ -110,7 +159,7 @@ export async function getAnalytics(
     performance,
     resultsMayBeCapped: usage.length >= (request.limit ?? 1_000) || performance.length >= (request.limit ?? 1_000),
     summary: {
-      creditsUsed: usage.reduce((total, row) => total + row.creditsUsed, 0),
+      ...creditTotals(usage),
       queryCount,
       successRatePct: queryCount === 0 ? null : successfulQueries * 100 / queryCount,
       peakWarehouseP95Ms: p95Values.length === 0 ? null : Math.max(...p95Values),

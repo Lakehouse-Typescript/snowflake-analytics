@@ -50,7 +50,7 @@ export function UsageChart({ data, grain }: UsageChartProps) {
     <section className="panel chart-panel" aria-labelledby="usage-heading">
       <div className="panel-heading">
         <div>
-          <p className="eyebrow">WAREHOUSE COST</p>
+          <p className="eyebrow">WAREHOUSE METERING</p>
           <h2 id="usage-heading">Credit usage</h2>
           <p className="panel-subtitle">Compute and cloud services credits across each plotted time bucket</p>
         </div>
@@ -90,7 +90,8 @@ export function UsageChart({ data, grain }: UsageChartProps) {
                 <g key={point.periodStart}>
                   <title>
                     {periodLabel(point.periodStart, grain, point.periodEnd) + ": " + point.computeCredits.toFixed(2) +
-                      " compute credits, " + point.cloudServicesCredits.toFixed(2) + " cloud services credits"}
+                      " compute credits, " + point.cloudServicesCredits.toFixed(2) + " cloud services credits" +
+                      (point.hoursWithoutCloudServices ? " (partial cloud data)" : "")}
                   </title>
                   <rect
                     x={x}

@@ -2,7 +2,8 @@
 
 ## Review credit usage
 
-- Explore compute and cloud services credits by warehouse over time.
+- Explore metered compute and cloud services credits by warehouse over time.
+- Compare query compute with estimated idle compute and [check hourly coverage](README.md#read-the-credit-breakdown).
 - Select a date range in the local dashboard and compare usage with query volume.
 
 ## Investigate slow queries

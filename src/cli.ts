@@ -196,6 +196,9 @@ async function main(): Promise<void> {
     const rows = options.command === "warehouse-usage"
       ? await getWarehouseUsage(client, report as WarehouseUsageRequest)
       : await getQueryPerformance(client, report as QueryPerformanceRequest);
+    if (rows.length >= options.limit) {
+      console.error(`Report reached the ${options.limit}-row limit. Narrow the range to check for more groups.`);
+    }
     await printRows(rows as unknown as Array<Record<string, unknown>>, options.output, options.csvFile);
   } finally {
     await client.close();

@@ -66,7 +66,8 @@ function formatInteger(value: number): string {
   return new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(value);
 }
 
-function formatCredits(value: number): string {
+function formatCredits(value: number | null): string {
+  if (value === null) return "—";
   return new Intl.NumberFormat("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
 }
 
@@ -95,10 +96,12 @@ function creditPoints(data: AnalyticsResponse | null): CreditPoint[] {
       periodStart: row.periodStart,
       computeCredits: 0,
       cloudServicesCredits: 0,
+      hoursWithoutCloudServices: 0,
       creditsUsed: 0
     };
     point.computeCredits += row.computeCredits;
     point.cloudServicesCredits += row.cloudServicesCredits;
+    point.hoursWithoutCloudServices += row.hoursWithoutCloudServices;
     point.creditsUsed += row.creditsUsed;
     periods.set(row.periodStart, point);
   }
@@ -117,6 +120,7 @@ function creditPoints(data: AnalyticsResponse | null): CreditPoint[] {
       periodEnd: last.periodStart,
       computeCredits: bucket.reduce((total, point) => total + point.computeCredits, 0),
       cloudServicesCredits: bucket.reduce((total, point) => total + point.cloudServicesCredits, 0),
+      hoursWithoutCloudServices: bucket.reduce((total, point) => total + point.hoursWithoutCloudServices, 0),
       creditsUsed: bucket.reduce((total, point) => total + point.creditsUsed, 0)
     });
   }
@@ -192,8 +196,8 @@ function App() {
         return response.json() as Promise<ConnectionStatus>;
       })
       .then(setConnection)
-      .catch((requestError: unknown) => {
-        if (requestError instanceof Error && requestError.name === "AbortError") return;
+      .catch(() => {
+        if (controller.signal.aborted) return;
         setConnection(null);
       });
     return () => controller.abort();
@@ -211,6 +215,8 @@ function App() {
     if (applied.warehouse) params.set("warehouse", applied.warehouse);
 
     setLoading(true);
+    setData(null);
+    setLastUpdated(null);
     setError("");
     fetch("/api/analytics?" + params.toString(), { signal: controller.signal })
       .then(async (response) => {
@@ -222,6 +228,7 @@ function App() {
         return body as AnalyticsResponse;
       })
       .then((result) => {
+        if (controller.signal.aborted) return;
         setData(result);
         setLastUpdated(new Date());
         setKnownWarehouses((current) => Array.from(new Set([
@@ -231,7 +238,7 @@ function App() {
         ])).sort((left, right) => left.localeCompare(right)).slice(0, 500));
       })
       .catch((requestError: unknown) => {
-        if (requestError instanceof Error && requestError.name === "AbortError") return;
+        if (controller.signal.aborted) return;
         setError(requestError instanceof Error ? requestError.message : "Snowflake could not load this report.");
       })
       .finally(() => {
@@ -295,10 +302,10 @@ function App() {
           <div>
             <p className="eyebrow page-kicker">ACCOUNT OVERVIEW</p>
             <h1>Warehouse performance</h1>
-            <p className="page-subtitle">Cost and query health across your Snowflake account.</p>
+            <p className="page-subtitle">Metered credits and query health across your Snowflake account.</p>
           </div>
           <div className="report-stamp">
-            <span className="report-stamp__label">REPORTING WINDOW</span>
+            <span className="report-stamp__label">REPORTING WINDOW · UTC</span>
             <span className="report-stamp__value">{dateLabel}</span>
           </div>
         </section>
@@ -394,7 +401,7 @@ function App() {
           <MetricCard
             label="Warehouse credits"
             value={summary ? formatCredits(summary.creditsUsed) : "—"}
-            detail="Compute and cloud services"
+            detail="Before billing adjustments"
             accent="mint"
           />
           <MetricCard
@@ -416,6 +423,26 @@ function App() {
             accent="violet"
           />
         </section>
+
+        {summary && summary.meteredHours > 0 ? (
+          <section className="panel credit-breakdown" aria-label="Metered credit breakdown">
+            <dl>
+              <div><dt>Compute</dt><dd>{formatCredits(summary.computeCredits)}</dd></div>
+              <div><dt>Query compute</dt><dd>{formatCredits(summary.queryAttributedComputeCredits)}</dd></div>
+              <div><dt>Estimated idle compute</dt><dd>{formatCredits(summary.estimatedIdleComputeCredits)}</dd></div>
+              <div><dt>Cloud services</dt><dd>{formatCredits(summary.cloudServicesCredits)}</dd></div>
+            </dl>
+            <p>
+              {formatInteger(summary.meteredHours)} metered warehouse-hours. Compute includes query and idle credits.
+              {summary.hoursWithoutQueryAttribution > 0 ? (
+                <span> Query attribution is unavailable for {formatInteger(summary.hoursWithoutQueryAttribution)} of these hours.</span>
+              ) : null}
+              {summary.hoursWithoutCloudServices > 0 ? (
+                <span> Cloud services data is pending or unavailable for {formatInteger(summary.hoursWithoutCloudServices)} of these hours. Bars show available credits.</span>
+              ) : null}
+            </p>
+          </section>
+        ) : null}
 
         <section className="chart-grid" aria-label="Usage and performance charts" aria-busy={loading}>
           <UsageChart data={credits} grain={applied.grain} />

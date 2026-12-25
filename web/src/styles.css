@@ -555,6 +555,37 @@ h1 {
   box-shadow: 0 2px 8px rgba(27, 55, 54, 0.025);
 }
 
+.credit-breakdown {
+  padding: 16px 18px;
+  margin-bottom: 17px;
+}
+
+.credit-breakdown dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.credit-breakdown dt,
+.credit-breakdown p {
+  color: #506765;
+  font-size: 12px;
+}
+
+.credit-breakdown dd {
+  margin: 3px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.credit-breakdown p {
+  margin: 12px 0 0;
+  line-height: 1.5;
+}
+
 .chart-panel {
   min-height: 342px;
   padding: 18px 18px 13px;
@@ -904,6 +935,7 @@ tbody tr:last-child td {
     justify-content: flex-end;
   }
 
+  .credit-breakdown dl,
   .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -940,10 +972,17 @@ tbody tr:last-child td {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 510px) {
   .topbar {
-    padding: 0 14px;
-    gap: 17px;
+    height: auto;
+    padding: 12px 14px 0;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .connection-status {
+    font-size: 11px;
+    gap: 5px;
   }
 
   .brand-name {
@@ -951,11 +990,24 @@ tbody tr:last-child td {
   }
 
   .topnav {
-    gap: 8px;
+    order: 1;
+    flex: 0 0 100%;
+    justify-content: space-between;
+    height: 40px;
   }
 
   .topnav__link {
-    font-size: 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .filter-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-control {
+    min-width: 0;
   }
 
   .page-content {

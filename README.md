@@ -9,7 +9,8 @@ Snowflake Analytics is a TypeScript library, command-line tool, and local dashbo
 
 ## Highlights
 
-- Explore warehouse compute and cloud services credits over time.
+- Compare metered credits with query compute, estimated idle compute and cloud services.
+- Check how many warehouse-hours include query attribution and cloud services data.
 - Track query volume, success rate, execution time percentiles, cache reads, queue time, and scanned or spilled data.
 - Filter reports by date range, warehouse, user, and query tag.
 - Show when a report reaches the configured row limit so you can narrow the date range and review complete totals.
@@ -65,6 +66,21 @@ Account Usage provides historical data for up to 365 days. Query history can tak
 
 See the Snowflake documentation for [Account Usage views and role grants](https://docs.snowflake.com/en/sql-reference/account-usage), [query history](https://docs.snowflake.com/en/sql-reference/account-usage/query_history), and [warehouse metering history](https://docs.snowflake.com/en/sql-reference/account-usage/warehouse_metering_history).
 
+## Read the credit breakdown
+
+The dashboard includes both selected UTC calendar dates. The library and CLI use an inclusive start and exclusive end. A metering row belongs to the range when its hour starts within that range. Use whole UTC hours to align the report with Snowflake metering. User and query tag filters apply to query performance. Warehouse filters apply to both reports.
+
+For example, a warehouse uses 2 compute credits and 0.25 cloud services credits in an hour. Queries use 1.5 of those compute credits. The report shows 2.25 metered credits and estimates 0.5 idle compute credits. It calculates idle compute for each hour as `max(compute − query compute, 0)`, then sums the hourly estimates.
+
+| Field | How to read it |
+| --- | --- |
+| `meteredHours` | Count of hourly records across warehouses. Two warehouses metered in one hour count as two. |
+| `hoursWithoutQueryAttribution` | Count of records with a null attributed value. Query and idle compute totals use `null` whenever attribution is incomplete. A measured zero counts as complete. |
+| `hoursWithoutCloudServices` | Count of records awaiting cloud services data or with unavailable values. Usage rows and bars sum available credits. The summary shows `null` for an incomplete cloud services total. |
+| `creditsUsed` | Metered credits from Snowflake before billing adjustments. |
+
+The dashboard shows a dash for unavailable estimates. A warehouse with complete attribution keeps its own estimate even when another warehouse has missing hours. Adaptive warehouses can have unavailable attribution. See [Snowflake warehouse metering](https://docs.snowflake.com/en/sql-reference/account-usage/warehouse_metering_history) and [daily billed credits](https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history).
+
 ## Authentication
 
 The environment variables are documented in .env.example.
@@ -77,8 +93,8 @@ The account and username are required for every authentication method. SNOWFLAKE
 
 The CLI reads .env from the current directory. Build the project to use its installed-style entry point:
 
-    npm run build
 ```sh
+npm run build
 node dist/cli.js --help
 ```
 
@@ -146,7 +162,9 @@ getWarehouseUsage, getQueryPerformance, defaultTimeRange, and SQL plan builders 
 A `limit` of 250 requests up to 250 grouped rows per query. For a combined
 report, `resultsMayBeCapped` is true when either result reaches that limit.
 Exactly 250 rows can also be a complete result. Narrow the time range or
-raise the limit up to 10,000 to check for additional groups.
+raise the limit up to 10,000 to check for additional groups. Summaries cover
+the returned rows. The CLI sends a limit notice to standard error so JSON and
+CSV stay ready for processing.
 
 ## Cancel a query
 
@@ -155,10 +173,13 @@ Pass `client.query("SELECT ? AS n", { binds: [1], signal: AbortSignal.timeout(50
 ## Development
 
 ```sh
-npm run dev
-npm run typecheck
+npm test
+npm run lint
 npm run build
+npm run dev
 ```
+
+`npm test` compiles the library and runs offline. Fixed hourly records exercise the generated metering SQL in Node’s in-memory SQLite engine with adapters for timestamps, date truncation and `GREATEST`. Driver fixtures cover session setup, report filters, query metrics and cancellation. A live Snowflake account provides the final check for dialect and account-specific behavior.
 
 The Vite dashboard is available on port 5173 in development. The local API listens on port 3010. Set PORT to choose a different API port.
 

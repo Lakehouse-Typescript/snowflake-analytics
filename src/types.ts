@@ -23,15 +23,24 @@ export interface QueryPerformanceRequest extends TimeRange {
   limit?: number;
 }
 
-export interface WarehouseUsageRow {
-  periodStart: string;
-  warehouseName: string;
+interface MeteredCredits {
+  /** Metered credits before account-level adjustments. */
   creditsUsed: number;
   computeCredits: number;
-  cloudServicesCredits: number;
+  /** Both attribution measures are available with complete hourly attribution. */
   queryAttributedComputeCredits: number | null;
   estimatedIdleComputeCredits: number | null;
+  /** Number of hourly warehouse records, summed across warehouses. */
+  meteredHours: number;
   hoursWithoutQueryAttribution: number;
+  hoursWithoutCloudServices: number;
+}
+
+export interface WarehouseUsageRow extends MeteredCredits {
+  periodStart: string;
+  warehouseName: string;
+  /** Sum of available values. Check hoursWithoutCloudServices for coverage. */
+  cloudServicesCredits: number;
 }
 
 export interface QueryPerformanceRow {
@@ -51,8 +60,9 @@ export interface QueryPerformanceRow {
   bytesSpilledRemote: number;
 }
 
-export interface AnalyticsSummary {
-  creditsUsed: number;
+export interface AnalyticsSummary extends MeteredCredits {
+  /** Available when all returned warehouse hours have cloud services data. */
+  cloudServicesCredits: number | null;
   queryCount: number;
   successRatePct: number | null;
   peakWarehouseP95Ms: number | null;

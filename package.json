@@ -45,6 +45,7 @@
   ],
   "scripts": {
     "prepack": "npm run build -- --sourceMap false",
+    "test": "tsc -p tsconfig.json && node --test test/*.test.mjs",
     "lint": "npm run lint:errors",
     "lint:errors": "node scripts/check-error-contracts.mjs",
     "dev": "concurrently -k \"tsx watch src/server.ts\" \"vite --config vite.config.ts\"",
