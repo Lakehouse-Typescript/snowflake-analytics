@@ -1,11 +1,22 @@
 # Snowflake Analytics
 
-Node.js 22.15.0+ · [Setup](#local-dashboard) · [Ecosystem][lh-hub]
+Node.js 22.15.0+ · [npm][lh-pkg] · [Ecosystem][lh-hub]
 
 Snowflake Analytics is a TypeScript library, command-line tool, and local dashboard for warehouse credit usage and query performance.
 
-[Quick start](#local-dashboard) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Development](#development) · [License](#license)
+[Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Dashboard](#local-dashboard) · [CLI](#cli) · [Development](#development) · [License](#license)
 
+## Quick start
+
+Compile a query performance report locally using Node.js 22.15 or later.
+
+```sh
+npm install snowflake-analytics
+npx snowflake-analytics query-performance --start-time 2026-01-01 --end-time 2026-02-01 --compile
+```
+
+The CLI prints the SQL and its parameters. To run the query against your
+account, configure [authentication](#authentication) and omit `--compile`.
 
 ## Highlights
 
@@ -18,16 +29,18 @@ Snowflake Analytics is a TypeScript library, command-line tool, and local dashbo
 - Review account metrics in a responsive dashboard served locally.
 - Connect with password, browser SSO, OAuth token, or key-pair authentication.
 
-## Requirements
+## Requirements for live reports
 
 - Node.js 22.15 or later.
 - A Snowflake account role with access to warehouse metering and query history.
 
 ## Local dashboard
 
-Install the dependencies and prepare a local environment file:
+The dashboard runs from the source checkout. Prepare its environment file.
 
 ```sh
+git clone https://github.com/Lakehouse-Typescript/snowflake-analytics.git
+cd snowflake-analytics
 npm install
 cp .env.example .env
 ```
@@ -91,42 +104,41 @@ The account and username are required for every authentication method. SNOWFLAKE
 
 ## CLI
 
-The CLI reads .env from the current directory. Build the project to use its installed-style entry point:
+Run these commands in the directory where you installed the package. The CLI reads `.env` from that directory.
 
 ```sh
-npm run build
-node dist/cli.js --help
+npx snowflake-analytics --help
 ```
 
 Summarize daily warehouse usage:
 
 ```sh
-node dist/cli.js warehouse-usage --start-time 2026-01-01 --end-time 2026-02-01 --grain day --output json
+npx snowflake-analytics warehouse-usage --start-time 2026-01-01 --end-time 2026-02-01 --grain day --output json
 ```
 
 Inspect query performance for one warehouse and user:
 
 ```sh
-node dist/cli.js query-performance --start-time 2026-01-01 --end-time 2026-02-01 --warehouse ANALYTICS_WH --user REPORTING_USER --output csv
+npx snowflake-analytics query-performance --start-time 2026-01-01 --end-time 2026-02-01 --warehouse ANALYTICS_WH --user REPORTING_USER --output csv
 ```
 
 Save CSV results to a file:
 
 ```sh
-node dist/cli.js warehouse-usage --start-time 2026-01-01 --end-time 2026-02-01 --csv warehouse-usage.csv
+npx snowflake-analytics warehouse-usage --start-time 2026-01-01 --end-time 2026-02-01 --csv warehouse-usage.csv
 ```
 
 Print a parameterized SQL plan without opening a Snowflake connection:
 
 ```sh
-node dist/cli.js query-performance --start-time 2026-01-01 --end-time 2026-02-01 --compile
+npx snowflake-analytics query-performance --start-time 2026-01-01 --end-time 2026-02-01 --compile
 ```
 
 Each end time is exclusive. The reporting range can span at most 365 days. SQL values use Snowflake bind parameters.
 
 ## TypeScript library
 
-Build the package, then import the typed client and reports in Node.js:
+Import the typed client and reports in Node.js.
 
 ```ts
 import {
@@ -187,4 +199,5 @@ The Vite dashboard is available on port 5173 in development. The local API liste
 
 Apache-2.0
 
+[lh-pkg]: https://www.npmjs.com/package/snowflake-analytics
 [lh-hub]: https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs
