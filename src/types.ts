@@ -6,6 +6,7 @@ export interface TimeRange {
 }
 
 export interface WarehouseUsageRequest extends TimeRange {
+  signal?: AbortSignal;
   warehouse?: string;
   grain?: AnalyticsGrain;
   /** Maximum report rows, an integer from 1 through 10,000. Defaults to 1,000. */
@@ -13,6 +14,7 @@ export interface WarehouseUsageRequest extends TimeRange {
 }
 
 export interface QueryPerformanceRequest extends TimeRange {
+  signal?: AbortSignal;
   warehouse?: string;
   user?: string;
   queryTag?: string;

@@ -72,7 +72,7 @@ export async function getWarehouseUsage(
   request: WarehouseUsageRequest
 ): Promise<WarehouseUsageRow[]> {
   const query = buildWarehouseUsageQuery(request);
-  const result = await client.query(query.sqlText, query.binds);
+  const result = await client.query(query.sqlText, { binds: query.binds, ...(request.signal && { signal: request.signal }) });
   return result.rows.map(warehouseUsageRow);
 }
 
@@ -81,7 +81,7 @@ export async function getQueryPerformance(
   request: QueryPerformanceRequest
 ): Promise<QueryPerformanceRow[]> {
   const query = buildQueryPerformanceQuery(request);
-  const result = await client.query(query.sqlText, query.binds);
+  const result = await client.query(query.sqlText, { binds: query.binds, ...(request.signal && { signal: request.signal }) });
   return result.rows.map(queryPerformanceRow);
 }
 
@@ -93,6 +93,7 @@ export async function getAnalytics(
   const usageRequest: WarehouseUsageRequest = {
     ...range,
     ...optionalFilters(request),
+    ...(request.signal && { signal: request.signal }),
     ...(request.grain === undefined ? {} : { grain: request.grain }),
     ...(request.limit === undefined ? {} : { limit: request.limit })
   };

@@ -1,5 +1,5 @@
 export { SnowflakeAnalyticsClient, snowflakeConnectionFromEnv } from "./client.js";
-export type { SnowflakeAnalyticsConnection, SnowflakeQueryResult } from "./client.js";
+export type { SnowflakeAnalyticsConnection, SnowflakeQueryOptions, SnowflakeQueryResult } from "./client.js";
 export { defaultTimeRange, getAnalytics, getQueryPerformance, getWarehouseUsage } from "./analytics.js";
 export { buildQueryPerformanceQuery, buildWarehouseUsageQuery, normalizeTimeRange } from "./sql.js";
 export { SnowflakeAnalyticsError } from "./errors.js";

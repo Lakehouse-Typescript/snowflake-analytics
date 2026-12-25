@@ -16,6 +16,11 @@ export interface SnowflakeAnalyticsConnection {
   role?: string;
 }
 
+export interface SnowflakeQueryOptions {
+  binds?: Array<string | number>;
+  signal?: AbortSignal;
+}
+
 export interface SnowflakeQueryResult {
   rows: Array<Record<string, unknown>>;
   queryId?: string;
@@ -89,13 +94,24 @@ function destroy(connection: Connection): Promise<void> {
 function execute(
   connection: Connection,
   sqlText: string,
-  binds?: Array<string | number>
+  { binds, signal }: SnowflakeQueryOptions = {}
 ): Promise<SnowflakeQueryResult> {
   return new Promise((resolve, reject) => {
-    connection.execute({
+    signal?.throwIfAborted();
+    let completed = false;
+    const cancel = () => {
+      try {
+        statement.cancel(() => {});
+      } catch {
+        // Keep the session reserved until the driver completes the original statement.
+      }
+    };
+    const statement = connection.execute({
       sqlText,
       ...(binds ? { binds } : {}),
       complete: (error, statement, rows) => {
+        completed = true;
+        signal?.removeEventListener("abort", cancel);
         if (error) {
           reject(error);
           return;
@@ -109,6 +125,10 @@ function execute(
         });
       }
     });
+    if (!completed && signal) {
+      if (signal.aborted) cancel();
+      else signal.addEventListener("abort", cancel, { once: true });
+    }
   });
 }
 
@@ -119,14 +139,27 @@ export class SnowflakeAnalyticsClient {
 
   constructor(private readonly config: SnowflakeAnalyticsConnection) {}
 
-  async query(sqlText: string, binds?: Array<string | number>): Promise<SnowflakeQueryResult> {
+  async query(sqlText: string, options: SnowflakeQueryOptions = {}): Promise<SnowflakeQueryResult> {
+    if (Array.isArray(options)) throw new TypeError("Pass query parameters as { binds }");
+    const { binds, signal } = options;
     if (this.closed) throw new SnowflakeAnalyticsError("This Snowflake client has been closed", "CLIENT_CLOSED");
+    signal?.throwIfAborted();
     const result = this.queue.then(async () => {
+      signal?.throwIfAborted();
       const connection = await this.getConnection();
-      return execute(connection, sqlText, binds);
+      return execute(connection, sqlText, {
+        ...(binds && { binds }),
+        ...(signal && { signal })
+      });
     });
+    // The caller can leave immediately. The next statement waits for the driver.
     this.queue = result.then(() => undefined, () => undefined);
-    return result;
+    if (!signal) return result;
+    return new Promise((resolve, reject) => {
+      const abort = () => reject(signal.reason);
+      signal.addEventListener("abort", abort, { once: true });
+      result.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+    });
   }
 
   async health(): Promise<{ account: string; role: string }> {

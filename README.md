@@ -148,6 +148,10 @@ report, `resultsMayBeCapped` is true when either result reaches that limit.
 Exactly 250 rows can also be a complete result. Narrow the time range or
 raise the limit up to 10,000 to check for additional groups.
 
+## Cancel a query
+
+Pass `client.query("SELECT ? AS n", { binds: [1], signal: AbortSignal.timeout(5000) })`. Report requests also accept `signal`. The deadline includes queue time and connection setup. Aborting rejects with the signal reason immediately and skips a queued statement. For an active query the client asks the driver to cancel. Later queries and `close()` wait for the driver's completion callback before reusing or releasing the session. Check server history when the outcome of a write matters.
+
 ## Development
 
 ```sh
