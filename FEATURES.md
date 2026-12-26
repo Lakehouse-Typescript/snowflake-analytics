@@ -1,5 +1,7 @@
 # Snowflake Analytics features
 
+[Quick start](README.md#quick-start) · [snowflake-analytics](README.md)
+
 ## Review credit usage
 
 - Explore metered compute and cloud services credits by warehouse over time.

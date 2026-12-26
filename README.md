@@ -1,8 +1,8 @@
-# Snowflake Analytics
+# Snowflake Analytics — Warehouse credits and query performance
 
-Node.js 22.15.0+ · [npm][lh-pkg] · [Ecosystem][lh-hub]
+Analyze Snowflake warehouse credit usage and query performance with a TypeScript library, CLI, and local dashboard. Explore usage in the dashboard or automate reports from your application.
 
-Snowflake Analytics is a TypeScript library, command-line tool, and local dashboard for warehouse credit usage and query performance.
+Node.js 22.15.0+ · [`snowflake-analytics` on npm][lh-pkg] · [Ecosystem][lh-hub]
 
 [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Dashboard](#local-dashboard) · [CLI](#cli) · [Development](#development) · [License](#license)
 
