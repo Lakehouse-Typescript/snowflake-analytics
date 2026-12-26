@@ -1,10 +1,8 @@
 #!/usr/bin/env node
-import snowflake from "snowflake-sdk";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import dotenv from "dotenv";
 import { getQueryPerformance, getWarehouseUsage } from "./analytics.js";
-import { SnowflakeAnalyticsClient, snowflakeConnectionFromEnv } from "./client.js";
 import { SnowflakeAnalyticsError } from "./errors.js";
 import { buildQueryPerformanceQuery, buildWarehouseUsageQuery } from "./sql.js";
 import type { AnalyticsGrain, QueryPerformanceRequest, WarehouseUsageRequest } from "./types.js";
@@ -190,6 +188,8 @@ async function main(): Promise<void> {
     console.log(JSON.stringify(plan, null, 2));
     return;
   }
+  const { default: snowflake } = await import("snowflake-sdk");
+  const { SnowflakeAnalyticsClient, snowflakeConnectionFromEnv } = await import("./client.js");
   snowflake.configure({ logLevel: "OFF" });
   const client = new SnowflakeAnalyticsClient(snowflakeConnectionFromEnv());
   try {
