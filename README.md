@@ -195,6 +195,13 @@ Use `await using` with `SnowflakeAnalyticsClient` to call `close()` on scope exi
 Keep the client in scope through the last report. Cleanup waits for queued operations
 before closing the connection.
 
+## Narrow caught errors
+
+Import `isSnowflakeAnalyticsError` from `snowflake-analytics` or
+`snowflake-analytics/errors`. `isSnowflakeAnalyticsError(error, '002003')`
+narrows `error.code` to `'002003'`. Pass several values to match any of them,
+or just `error` to match the class.
+
 ## Development
 
 ```sh
