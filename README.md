@@ -4,11 +4,12 @@ Analyze Snowflake warehouse credit usage and query performance with a TypeScript
 
 Node.js 22.15.0+ · [`snowflake-analytics` on npm][lh-pkg] · [Ecosystem][lh-hub]
 
-[Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Dashboard](#local-dashboard) · [CLI](#cli) · [Development](#development) · [License](#license)
+[Quick start](#quick-start) · [TypeScript library](#typescript-library) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Dashboard](#local-dashboard) · [CLI](#cli) · [Development](#development) · [License](#license)
 
 ## Quick start
 
-Compile a query performance report locally using Node.js 22.15 or later.
+Use Node.js 22.15 or later to preview a query locally. The `--compile` flag
+prints the statement and its parameters before you connect to Snowflake.
 
 ```sh
 npm install snowflake-analytics
@@ -63,7 +64,7 @@ npm start
 
 Then open http://127.0.0.1:3010.
 
-The dashboard keeps Snowflake credentials on the local server. They are not sent to the browser.
+Snowflake credentials stay exclusively on the local dashboard server.
 
 ## Snowflake access
 
@@ -91,8 +92,8 @@ For example, a warehouse uses 2 compute credits and 0.25 cloud services credits 
 | Field | How to read it |
 | --- | --- |
 | `meteredHours` | Count of hourly records across warehouses. Two warehouses metered in one hour count as two. |
-| `hoursWithoutQueryAttribution` | Count of records with a null attributed value. Query and idle compute totals use `null` whenever attribution is incomplete. A measured zero counts as complete. |
-| `hoursWithoutCloudServices` | Count of records awaiting cloud services data or with unavailable values. Usage rows and bars sum available credits. The summary shows `null` for an incomplete cloud services total. |
+| `hoursWithoutQueryAttribution` | Count of records with a null attributed value. Query and idle compute totals remain `null` until every record has an attributed value. A measured zero counts as complete. |
+| `hoursWithoutCloudServices` | Count of records awaiting cloud services data or with unavailable values. Usage rows and bars sum available credits. The summary shows `null` until all cloud services values are available. |
 | `creditsUsed` | Metered credits from Snowflake before billing adjustments. |
 
 The dashboard shows a dash for unavailable estimates. A warehouse with complete attribution keeps its own estimate even when another warehouse has missing hours. Adaptive warehouses can have unavailable attribution. See [Snowflake warehouse metering](https://docs.snowflake.com/en/sql-reference/account-usage/warehouse_metering_history) and [daily billed credits](https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history).
