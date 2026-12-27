@@ -188,6 +188,13 @@ CSV stay ready for processing.
 
 Pass `client.query("SELECT ? AS n", { binds: [1], signal: AbortSignal.timeout(5000) })`. Report requests also accept `signal`. The deadline includes queue time and connection setup. Aborting rejects with the signal reason immediately and skips a queued statement. For an active query the client asks the driver to cancel. Later queries and `close()` wait for the driver's completion callback before reusing or releasing the session. Check server history when the outcome of a write matters.
 
+## Resource cleanup
+
+Use `await using` with `SnowflakeAnalyticsClient` to call `close()` on scope exit.
+
+Keep the client in scope through the last report. Cleanup waits for queued operations
+before closing the connection.
+
 ## Development
 
 ```sh
