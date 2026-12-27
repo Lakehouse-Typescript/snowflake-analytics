@@ -149,9 +149,12 @@ import {
   getAnalytics,
 } from "snowflake-analytics";
 
+const { SNOWFLAKE_ACCOUNT: account, SNOWFLAKE_USERNAME: username } = process.env;
+if (!account || !username) throw new Error("Set SNOWFLAKE_ACCOUNT and SNOWFLAKE_USERNAME");
+
 const client = new SnowflakeAnalyticsClient({
-  account: process.env.SNOWFLAKE_ACCOUNT!,
-  username: process.env.SNOWFLAKE_USERNAME!,
+  account,
+  username,
   ...(process.env.SNOWFLAKE_PASSWORD ? { password: process.env.SNOWFLAKE_PASSWORD } : {}),
   ...(process.env.SNOWFLAKE_WAREHOUSE ? { warehouse: process.env.SNOWFLAKE_WAREHOUSE } : {}),
   ...(process.env.SNOWFLAKE_ROLE ? { role: process.env.SNOWFLAKE_ROLE } : {}),
