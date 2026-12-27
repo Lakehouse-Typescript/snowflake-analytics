@@ -208,6 +208,17 @@ npm run dev
 
 The Vite dashboard is available on port 5173 in development. The local API listens on port 3010. Set PORT to choose a different API port.
 
+### Cancel a queued statement
+
+The cancellation fixture shares one session between several statements. It
+checks that queued work can be skipped, an active statement can be cancelled
+and the session can run another query.
+
+```sh
+npm run build
+node --test test/cancellation.test.mjs
+```
+
 ## License
 
 Apache-2.0
