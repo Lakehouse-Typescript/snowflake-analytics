@@ -15,8 +15,11 @@ npm install snowflake-analytics
 npx snowflake-analytics query-performance --start-time 2026-01-01 --end-time 2026-02-01 --compile
 ```
 
-The CLI prints the SQL and its parameters. To run the query against your
-account, configure [authentication](#authentication) and omit `--compile`.
+The CLI prints a JSON object with `sqlText` and `binds`. The two timestamps
+cover January in UTC, including the start of January 1 and ending just before
+February 1. Use February 1 as the start of the next report to count each
+query once. To run the query against your account, configure
+[authentication](#authentication) and omit `--compile`.
 
 ## Highlights
 

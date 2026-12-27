@@ -150,9 +150,17 @@ export async function getAnalytics(
     getWarehouseUsage(client, usageRequest),
     getQueryPerformance(client, { ...request, ...range })
   ]);
-  const queryCount = performance.reduce((total, row) => total + row.queryCount, 0);
-  const successfulQueries = performance.reduce((total, row) => total + row.successfulQueries, 0);
-  const p95Values = performance.flatMap((row) => row.p95ExecutionTimeMs === null ? [] : [row.p95ExecutionTimeMs]);
+  let queryCount = 0;
+  let successfulQueries = 0;
+  let peakWarehouseP95Ms: number | null = null;
+  for (const row of performance) {
+    queryCount += row.queryCount;
+    successfulQueries += row.successfulQueries;
+    const p95 = row.p95ExecutionTimeMs;
+    if (p95 !== null && (peakWarehouseP95Ms === null || p95 > peakWarehouseP95Ms)) {
+      peakWarehouseP95Ms = p95;
+    }
+  }
   return {
     ...range,
     usage,
@@ -162,7 +170,7 @@ export async function getAnalytics(
       ...creditTotals(usage),
       queryCount,
       successRatePct: queryCount === 0 ? null : successfulQueries * 100 / queryCount,
-      peakWarehouseP95Ms: p95Values.length === 0 ? null : Math.max(...p95Values),
+      peakWarehouseP95Ms,
       warehouseCount: new Set(usage.map((row) => row.warehouseName)).size
     }
   };
