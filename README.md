@@ -2,7 +2,7 @@
 
 Track Snowflake credit usage, query latency and queue time from a TypeScript application, the CLI or a local dashboard. Compare metered warehouse credits with query compute and estimated idle compute.
 
-Node.js 22.15+ · [`snowflake-analytics` on npm](https://www.npmjs.com/package/snowflake-analytics) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Reports and access guide](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.15+ · [`snowflake-analytics` on npm](https://www.npmjs.com/package/snowflake-analytics) · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Reports and access guide](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
