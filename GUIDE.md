@@ -57,7 +57,7 @@ The account and username are required for every authentication method. SNOWFLAKE
 
 ## CLI
 
-Run these commands in the directory where you installed the package. The CLI reads `.env` from that directory.
+Run these commands in the directory where you installed the package. The CLI and dashboard use Node.js to read `.env` from the working directory. Values set in the shell take precedence.
 
 ```sh
 npx snowflake-analytics --help

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import dotenv from "dotenv";
+import { loadEnvironment } from "./environment.js";
 import { getQueryPerformance, getWarehouseUsage } from "./analytics.js";
 import { SnowflakeAnalyticsError } from "./errors.js";
 import { buildQueryPerformanceQuery, buildWarehouseUsageQuery } from "./sql.js";
@@ -172,7 +172,7 @@ async function printRows(rows: Array<Record<string, unknown>>, output: OutputFor
 }
 
 async function main(): Promise<void> {
-  dotenv.config({ quiet: true });
+  loadEnvironment();
   const options = parseArguments(process.argv.slice(2));
   if (options.help) {
     console.log(HELP);

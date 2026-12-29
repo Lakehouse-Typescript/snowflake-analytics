@@ -3,14 +3,14 @@ import { access, readFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import dotenv from "dotenv";
+import { loadEnvironment } from "./environment.js";
 import { defaultTimeRange, getAnalytics } from "./analytics.js";
 import { SnowflakeAnalyticsClient, snowflakeConnectionFromEnv } from "./client.js";
 import { SnowflakeAnalyticsError } from "./errors.js";
 import { normalizeTimeRange } from "./sql.js";
 import type { AnalyticsGrain, QueryPerformanceRequest } from "./types.js";
 
-dotenv.config();
+loadEnvironment();
 
 const PORT = Number(process.env.PORT ?? 3010);
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65_535) {
