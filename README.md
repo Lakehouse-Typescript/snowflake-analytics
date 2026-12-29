@@ -1,23 +1,23 @@
-# Snowflake Analytics — Warehouse credits and query performance
+# Snowflake Analytics
 
-Track Snowflake credit usage, query latency and queue time from a TypeScript application, the CLI or a local dashboard. Compare metered warehouse credits with query compute and estimated idle compute.
+Track how long Snowflake queries wait in the queue and how long they run. Compare metered warehouse credits with the credits attributed to queries and the estimated credits spent idle. Use the local dashboard, CLI or TypeScript API.
 
 Node.js 22.15+ · [`snowflake-analytics` on npm](https://www.npmjs.com/package/snowflake-analytics) · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Reports and access guide](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
-Preview a query locally with `--compile`. The command prints SQL and parameters before connecting to Snowflake.
+Preview the SQL for January 2026. With `--compile`, the CLI builds the report query locally using just Node.js and npm.
 
 ```sh
 npm install snowflake-analytics
 npx snowflake-analytics query-performance --start-time 2026-01-01 --end-time 2026-02-01 --compile
 ```
 
-Look for `sqlText` and `binds` in the JSON. The report covers January in UTC, starting on January 1 and stopping just before February 1. Use February 1 as the next start date to count each query once.
+The JSON output pairs the SQL in `sqlText` with two dates in `binds`. The report includes January 1–31 in UTC. February 1 is the first day of the next report.
 
 ## Local dashboard
 
-Use a checkout and a Snowflake role with access to warehouse metering and query history.
+To view live results, use a Snowflake role with access to warehouse metering and query history. Start from a source checkout.
 
 ```sh
 git clone https://github.com/Lakehouse-Typescript/snowflake-analytics.git
@@ -26,7 +26,7 @@ npm install
 cp .env.example .env
 ```
 
-Set your account, username and [authentication settings](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md#authentication) in `.env`. Run `npm run dev` and open [the local dashboard](http://127.0.0.1:5173). The first view groups the last 30 UTC calendar days by day.
+Set your account, username and [authentication settings](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md#authentication) in `.env`. Run `npm run dev` and open [the local dashboard](http://127.0.0.1:5173) to see daily results for the last 30 UTC calendar days.
 
 Credentials stay on the local server. See the [access guide](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md#snowflake-access) for the Snowflake views and roles.
 

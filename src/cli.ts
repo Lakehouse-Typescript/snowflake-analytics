@@ -45,8 +45,11 @@ Options:
   --output <format>     table, json, or csv (default: table)
   --csv <filename>      Write CSV output to a file
   --compile             Print SQL and bind values without connecting
-  --help                Display this help
-  --version             Display the package version`;
+  -h, --help            Display this help
+  -V, --version         Display the package version
+
+Example:
+  snowflake-analytics warehouse-usage --start-time 2026-01-01 --end-time 2026-01-02 --compile`;
 
 function parseArguments(argv: string[]): CliOptions {
   const help = argv.length === 0 || argv[0] === "--help" || argv[0] === "-h";
