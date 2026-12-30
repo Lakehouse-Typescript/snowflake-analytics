@@ -49,7 +49,9 @@
   "scripts": {
     "prepack": "npm run build -- --sourceMap false",
     "test": "tsc -p tsconfig.json && node --test test/*.test.mjs",
-    "lint": "npm run lint:errors",
+    "lint": "node scripts/lint.mjs && npm run lint:errors",
+    "lint:folders": "node scripts/lint.mjs --folders",
+    "lint:code": "oxlint . --disable-nested-config --format unix",
     "lint:errors": "node scripts/check-error-contracts.mjs",
     "dev": "concurrently -k \"tsx watch src/server.ts\" \"vite --config vite.config.ts\"",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
@@ -68,6 +70,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "concurrently": "^10.1.0",
+    "oxlint": ">=1.95.0",
     "react": ">=19",
     "react-dom": ">=19",
     "tsx": "^4.23.16",
