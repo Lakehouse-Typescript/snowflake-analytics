@@ -1,6 +1,6 @@
 # Snowflake Analytics — Reports and access guide
 
-[Project and setup](README.md)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Features](FEATURES.md)
 
 ## Run the built dashboard
 
@@ -149,8 +149,7 @@ before closing the connection.
 
 Import `isSnowflakeAnalyticsError` from `snowflake-analytics` or
 `snowflake-analytics/errors`. `isSnowflakeAnalyticsError(error, '002003')`
-narrows `error.code` to `'002003'`. Pass several values to match any of them,
-or just `error` to match the class.
+narrows `error.code` to `'002003'`. Pass `error` alone to match the class. Pass several values to match any one of them.
 
 ## Development
 

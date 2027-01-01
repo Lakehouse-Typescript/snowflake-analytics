@@ -45,7 +45,7 @@ Options:
   --output <format>     table, json, or csv (default: table)
   --csv <filename>      Write CSV output to a file
   --compile             Print SQL and bind values without connecting
-  -h, --help            Display this help
+  -h, --help            Show this help
   -V, --version         Display the package version
 
 Example:

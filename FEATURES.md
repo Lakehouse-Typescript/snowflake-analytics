@@ -1,6 +1,6 @@
 # Snowflake Analytics features
 
-[Quick start](README.md#quick-start) · [snowflake-analytics](README.md)
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line) · [Guide](GUIDE.md)
 
 ## Review credit usage
 

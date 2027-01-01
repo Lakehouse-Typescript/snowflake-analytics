@@ -6,7 +6,7 @@ Node.js 22.15+ · [`snowflake-analytics` on npm](https://www.npmjs.com/package/s
 
 ## Quick start
 
-Preview the SQL for January 2026. With `--compile`, the CLI builds the report query locally using just Node.js and npm.
+Preview the January 2026 report and check both date parameters in `binds`. With `--compile`, the CLI builds the report query locally using just Node.js and npm.
 
 ```sh
 npm install snowflake-analytics
@@ -32,7 +32,7 @@ Credentials stay on the local server. See the [access guide](https://github.com/
 
 ## Command line
 
-Use `npx snowflake-analytics --help` for options and `npx snowflake-analytics --version` to check the installed version.
+Run `npx snowflake-analytics --help` to see available options. Run `npx snowflake-analytics --version` to check the installed version.
 
 Try `npx snowflake-analytics warehouse-usage --start-time 2026-01-01 --end-time 2026-01-02 --compile`. The end date is exclusive, so the SQL covers one day. Compare its grouping with the query performance report.
 
@@ -40,7 +40,18 @@ Try `npx snowflake-analytics warehouse-usage --start-time 2026-01-01 --end-time 
 
 ## Install from source
 
-From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `snowflake-analytics` CLI.
+### Run the local CLI
+
+After `npm install` and `npm run build` in the repository root, use these commands to see the options and version for `snowflake-analytics`.
+
+```sh
+npm run --silent cli -- --help
+npm run --silent cli -- --version
+```
+
+### Test the npm archive
+
+Pack the checkout and install the archive in a temporary project. The final command prints the version of `snowflake-analytics` from that project.
 
 ```sh
 npm install
