@@ -1,6 +1,6 @@
 {
   "name": "snowflake-analytics",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Analyze Snowflake warehouse credit usage and query performance with a TypeScript library, CLI, and local dashboard.",
   "repository": {
     "type": "git",
