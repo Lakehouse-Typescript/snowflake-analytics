@@ -6,7 +6,7 @@ export interface SqlQuery {
   binds: Array<string | number>;
 }
 
-interface NormalizedTimeRange {
+export interface NormalizedTimeRange {
   startTime: string;
   endTime: string;
 }

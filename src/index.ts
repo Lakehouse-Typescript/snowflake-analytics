@@ -14,3 +14,4 @@ export type {
   WarehouseUsageRow
 } from "./types.js";
 export { isSnowflakeAnalyticsError } from "./error-definitions.js";
+export type { SqlQuery, NormalizedTimeRange } from "./sql.js";

@@ -2,7 +2,7 @@
 
 Track how long Snowflake queries wait in the queue and how long they run. Compare metered warehouse credits with the credits attributed to queries and the estimated credits spent idle. Use the local dashboard, CLI or TypeScript API.
 
-Node.js 22.15+ · [`snowflake-analytics` on npm](https://www.npmjs.com/package/snowflake-analytics) · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Reports and access guide](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 22.15+ · [`snowflake-analytics` on npm](https://www.npmjs.com/package/snowflake-analytics) · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/FEATURES.md) · [Reports and access guide](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
@@ -37,3 +37,15 @@ Use `npx snowflake-analytics --help` for options and `npx snowflake-analytics --
 Try `npx snowflake-analytics warehouse-usage --start-time 2026-01-01 --end-time 2026-01-02 --compile`. The end date is exclusive, so the SQL covers one day. Compare its grouping with the query performance report.
 
 [Credit breakdown](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md#read-the-credit-breakdown) · [CLI](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md#cli) · [TypeScript library](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md#typescript-library) · [Report limits](https://github.com/Lakehouse-Typescript/snowflake-analytics/blob/main/GUIDE.md#check-whether-a-report-reached-its-limit)
+
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `snowflake-analytics` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/snowflake-analytics" --version
+```
