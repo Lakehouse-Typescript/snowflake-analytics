@@ -42,10 +42,10 @@ For example, a warehouse uses 2 compute credits and 0.25 cloud services credits 
 | --- | --- |
 | `meteredHours` | Count of hourly records across warehouses. Two warehouses metered in one hour count as two. |
 | `hoursWithoutQueryAttribution` | Count of records with a null attributed value. Query and idle compute totals remain `null` until every record has an attributed value. A measured zero counts as complete. |
-| `hoursWithoutCloudServices` | Count of records awaiting cloud services data or with unavailable values. Usage rows and bars sum available credits. The summary shows `null` until all cloud services values are available. |
+| `hoursWithoutCloudServices` | Count of records whose cloud services data is pending or absent. Usage rows and bars sum available credits. The summary shows `null` until all cloud services values are available. |
 | `creditsUsed` | Metered credits from Snowflake before billing adjustments. |
 
-The dashboard shows a dash for unavailable estimates. A warehouse with complete attribution keeps its own estimate even when another warehouse has missing hours. Adaptive warehouses can have unavailable attribution. See [Snowflake warehouse metering](https://docs.snowflake.com/en/sql-reference/account-usage/warehouse_metering_history) and [daily billed credits](https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history).
+A dash marks estimates that need more data. Each warehouse with complete attribution shows its own estimate independently. Attribution coverage can vary for adaptive warehouses. See [Snowflake warehouse metering](https://docs.snowflake.com/en/sql-reference/account-usage/warehouse_metering_history) and [daily billed credits](https://docs.snowflake.com/en/sql-reference/account-usage/metering_daily_history).
 
 ## Authentication
 
