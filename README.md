@@ -1,4 +1,4 @@
-# Snowflake Analytics
+# Snowflake Analytics - Track warehouse credits and query performance
 
 Track how long Snowflake queries wait in the queue and how long they run. Compare metered warehouse credits with the credits attributed to queries and the estimated credits spent idle. Use the local dashboard, CLI or TypeScript API.
 
